@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Mission | Starting a Recycling Project</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --text: #f2f7ff;
+    --muted: #b8c8e3;
+    --line: #354768;
+    --mint: #76f7ce;
+    --blue: #9db8ff;
+    --panel: #101c36;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, "Malgun Gothic", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 84% 12%, #19274f 0, transparent 30%),
+      radial-gradient(ellipse at 0 80%, #12364a 0, transparent 38%),
+      #070d20;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, #b8d4ff 0 1px, transparent 1.5px) 8px 15px / 103px 101px,
+      radial-gradient(circle, #82e8f6 0 1px, transparent 1.5px) 35px 22px / 151px 127px;
+    opacity: .32;
+  }
+
+  .wrap { position: relative; width: min(980px, 100% - 32px); margin: auto; padding: 22px 0 48px; }
+  .top, .row, .navigation { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top { justify-content: space-between; }
+  .brand { color: var(--mint); letter-spacing: .16em; font-weight: 850; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: center; gap: 22px; min-height: 250px; }
+  h1 { font-size: clamp(2rem, 5.8vw, 3.8rem); line-height: 1.06; margin: 12px 0; }
+  h2 { margin: 0 0 10px; }
+  p { line-height: 1.62; }
+  .sub, .meta { color: var(--muted); }
+  .meta { font-size: .92rem; }
+
+  .earth-stage { position: relative; display: grid; place-items: center; isolation: isolate; }
+  .earth-stage::before {
+    content: "";
+    position: absolute;
+    width: 106%;
+    height: 48%;
+    border: 1px solid #8fb9ff75;
+    border-radius: 50%;
+    transform: rotate(-24deg);
+    box-shadow: 0 0 22px #70afff44, inset 0 0 18px #80e9ff30;
+    z-index: -1;
+  }
+  .earth {
+    position: relative;
+    width: 166px;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 1px solid #b6efff;
+    background:
+      radial-gradient(ellipse at 29% 20%, #efffffbc, transparent 34%),
+      linear-gradient(145deg, #169ce5, #1954b7 68%, #122151);
+    box-shadow: 0 0 24px #44baffaa, 0 0 65px #496eff61;
+  }
+  .earth::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset -19px -21px 32px #080e42bb, inset 4px 6px 14px #bdfaffaa;
+  }
+  .land { position: absolute; background: linear-gradient(135deg, #c1ff93, #24bf91 65%, #168d85); }
+  .land.a { width: 46%; height: 50%; top: 7%; left: 7%; clip-path: polygon(15% 4%, 77% 5%, 97% 22%, 69% 35%, 73% 54%, 49% 65%, 50% 98%, 27% 80%, 20% 58%, 0 47%, 8% 31%); }
+  .land.b { width: 47%; height: 60%; right: 1%; top: 16%; clip-path: polygon(18% 2%, 60% 0, 99% 19%, 88% 43%, 63% 48%, 60% 71%, 39% 100%, 26% 78%, 27% 61%, 3% 49%, 9% 28%); }
+  .land.c { width: 30%; height: 34%; left: 28%; bottom: 0; clip-path: polygon(0 2%, 53% 13%, 100% 34%, 73% 61%, 39% 99%, 27% 73%, 25% 43%); }
+  .face { position: absolute; z-index: 1; left: 33%; right: 28%; top: 46%; height: 27%; display: flex; justify-content: space-between; }
+  .eye { width: 17%; height: 37%; border-radius: 50%; background: #0a1839; box-shadow: inset 2px 3px #e7faff; }
+  .smile { position: absolute; height: 31%; width: 32%; top: 26%; left: 34%; border-bottom: 4px solid #0a1839; border-radius: 50%; }
+  .cheek { position: absolute; top: 44%; width: 20%; height: 12%; border-radius: 50%; background: #ffb4d3; }
+  .cheek.left { left: -8%; }
+  .cheek.right { right: -8%; }
+
+  button, input { font: inherit; }
+  button {
+    cursor: pointer;
+    color: var(--text);
+    background: linear-gradient(165deg, #293b63, #182744);
+    border: 1px solid #536c9e;
+    border-radius: 13px;
+    padding: 10px 15px;
+    min-height: 44px;
+    font-weight: 740;
+    box-shadow: 0 3px 0 #080f23;
+  }
+  button:hover:not(:disabled) { border-color: var(--mint); }
+  button:active:not(:disabled) { transform: translateY(2px); }
+  button:focus-visible, input:focus-visible, summary:focus-visible, h2:focus-visible {
+    outline: 3px solid #f9d481;
+    outline-offset: 4px;
+  }
+  button:disabled { opacity: .62; cursor: default; }
+  .primary, nav button[aria-current="step"] {
+    background: linear-gradient(135deg, #a2ffde, #8ec6ff);
+    color: #0a2238;
+    border-color: transparent;
+  }
+  .navigation { margin: 8px 0 18px; }
+  .navigation button { flex: 1 1 170px; }
+  .navigation button:last-child:not([aria-current]) { border-color: var(--mint); }
+  .panel {
+    padding: clamp(17px, 4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: linear-gradient(155deg, #152747, var(--panel) 65%);
+    box-shadow: 0 12px 34px #03081777, inset 0 1px #9ac8ff28;
+  }
+  details { margin-bottom: 17px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; background: #0d1830; }
+  summary { cursor: pointer; color: var(--blue); font-weight: 750; }
+  details p { margin-bottom: 3px; }
+  .card {
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 186px;
+    margin: 12px 0 16px;
+    padding: 20px;
+    text-align: center;
+    background: radial-gradient(ellipse at top, #284b70, #182743 75%);
+    box-shadow: 0 6px 0 #071021, inset 0 0 30px #6ee7f416;
+  }
+  .expression { color: var(--mint); font-size: clamp(1.75rem, 6vw, 2.6rem); font-weight: 850; }
+  .prompt { font-size: 1.13rem; }
+  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .notice { min-height: 1.7em; color: var(--muted); }
+  .notice.good { color: var(--mint); }
+  .notice.try { color: #ffd492; }
+  .passage { line-height: 2.15; padding: 13px 16px; background: #0a162e; border-radius: 14px; }
+  .passage strong { color: var(--mint); }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+  .fields label { display: grid; gap: 5px; }
+  input {
+    width: 100%; min-height: 44px; border: 1px solid #637aa6; border-radius: 10px;
+    padding: 8px; background: #08162d; color: var(--text);
+  }
+  input.valid { border-color: var(--mint); }
+  input.invalid { border-color: #ffd492; }
+  .status { margin: 13px 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .status span { background: #08162d; color: var(--mint); border-radius: 20px; padding: 6px 12px; }
+  .items, .bins { display: grid; gap: 10px; }
+  .items { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0; }
+  .item, .bin { display: grid; align-content: center; justify-items: center; gap: 5px; }
+  .item { min-height: 78px; padding: 8px 5px; }
+  .item[draggable="true"] { cursor: grab; }
+  .item[aria-pressed="true"], .bin.over { outline: 2px solid var(--mint); outline-offset: 2px; }
+  .item.sorted { visibility: hidden; }
+  .icon { font-size: 1.65rem; }
+  .bins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bin { min-height: 92px; padding: 9px 4px; border-top: 4px solid var(--bin); }
+  .sparkle {
+    position: fixed; z-index: 5; pointer-events: none; left: var(--x); top: var(--y);
+    color: var(--color); font-size: 20px;
+    animation: sparkle 650ms ease-out forwards;
+  }
+  @keyframes sparkle {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(.45); }
+    to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.35); }
+  }
+  @media (max-width: 600px) {
+    .hero { grid-template-columns: minmax(0, 1fr) 105px; min-height: 205px; gap: 11px; }
+    .earth { width: 92px; }
+    .choices, .fields { grid-template-columns: 1fr; }
+    .navigation button { flex-basis: 42%; }
+    .item, .bin { font-size: .78rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="brand">EARTH MISSION</span>
+    <button id="music" type="button" aria-pressed="false">♫ BGM 켜기</button>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Starting a<br>Recycling Project</h1>
+      <p class="sub">영어 표현 6개로 시작하는 10분 재활용 미션</p>
+    </div>
+    <div class="earth-stage">
+      <div class="earth" role="img" aria-label="웃고 있는 지구 캐릭터">
+        <div class="land a"></div><div class="land b"></div><div class="land c"></div>
+        <div class="face">
+          <span class="eye"></span><span class="eye"></span><span class="smile"></span>
+          <span class="cheek left"></span><span class="cheek right"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details>
+    <summary>원문 읽기</summary>
+    <p lang="en">A group of students wanted to <b>find out</b> how much waste their school produced each day.
+    They decided to <b>set up</b> recycling boxes for paper and plastic.
+    They also asked classmates to <b>sort out</b> their waste carefully.
+    At first, many students did not <b>pay attention to</b> the recycling signs, so the team
+    <b>came up with</b> a simple points game. With more students joining the project,
+    the team was able to <b>carry out</b> the plan for an entire month.</p>
+  </details>
+
+  <nav class="navigation" aria-label="학습 단계">
+    <button type="button" data-page="cards" aria-current="step">1. 플래시 카드</button>
+    <button type="button" data-page="blanks">2. 문맥 빈칸</button>
+    <button type="button" data-page="spelling">3. 표현 직접 쓰기</button>
+    <button type="button" data-page="game">♻ 재활용 게임</button>
+  </nav>
+
+  <section class="panel" id="cards">
+    <h2 tabindex="-1">플래시 카드</h2>
+    <p class="meta">약 2분 · 카드의 표현을 읽고, 눌러서 뜻과 예문을 확인하세요.</p>
+    <p id="cardCount" class="meta" aria-live="polite"></p>
+    <button id="card" class="card" type="button" aria-expanded="false">
+      <span id="cardWord" class="expression" lang="en"></span>
+      <span id="cardCue">눌러서 뜻 보기</span>
+      <span id="cardMeaning" hidden></span>
+      <span id="cardExample" lang="en" hidden></span>
+    </button>
+    <div class="row">
+      <button id="cardPrev" type="button">이전 카드</button>
+      <button id="cardNext" type="button">다음 카드</button>
+      <button type="button" class="primary" data-page="blanks">빈칸 풀기 →</button>
+    </div>
+  </section>
+
+  <section class="panel" id="blanks" hidden>
+    <h2 tabindex="-1">문맥 빈칸</h2>
+    <p class="meta">약 2분 · 문장을 읽고 빈칸에 들어갈 표현을 고르세요.</p>
+    <p id="quizCount" class="meta"></p>
+    <p id="quizPrompt" class="prompt" lang="en" tabindex="-1"></p>
+    <div id="choices" class="choices"></div>
+    <p id="quizFeedback" class="notice" aria-live="polite"></p>
+    <div class="row">
+      <button id="quizNext" class="primary" type="button" disabled>다음 문제 →</button>
+      <button id="quizReset" type="button" hidden>다시 풀기</button>
+      <button id="toSpelling" class="primary" type="button" data-page="spelling" hidden>표현 직접 쓰기 →</button>
+    </div>
+  </section>
+
+  <section class="panel" id="spelling" hidden>
+    <h2 tabindex="-1">표현 직접 쓰기</h2>
+    <p class="meta">약 3분 · 지문을 읽고 빈칸마다 여러 단어로 된 표현을 직접 입력하세요. 번호 옆에 뜻 힌트가 있어요.</p>
+    <p id="spellCount" class="meta"></p>
+    <p id="spellPassage" class="passage" lang="en"></p>
+    <form id="spellForm" autocomplete="off">
+      <div id="spellFields" class="fields"></div>
+      <div class="row">
+        <button class="primary" type="submit">입력 확인</button>
+        <button id="spellHint" type="button">첫 글자 힌트</button>
+        <button id="spellNext" type="button" hidden>다음 지문 →</button>
+        <button id="toGame" class="primary" type="button" data-page="game" hidden>재활용 게임 →</button>
+      </div>
+    </form>
+    <p id="spellFeedback" class="notice" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="game" hidden>
+    <h2 tabindex="-1">재활용 게임</h2>
+    <p class="meta">약 3분 · 물건을 알맞은 분리함으로 드래그하세요. 터치나 키보드로는 물건 버튼을 선택한 뒤 분리함 버튼을 누르세요.</p>
+    <div class="status">
+      <span id="levelStatus">레벨 1 / 3</span>
+      <span id="timeStatus">45초</span>
+      <span id="itemStatus">0 / 6개 분류</span>
+    </div>
+    <div id="mission" lang="en"></div>
+    <div id="board" hidden>
+      <div id="items" class="items" aria-label="분류할 물건"></div>
+      <div id="bins" class="bins" aria-label="분리함">
+        <button type="button" class="bin" data-bin="paper" style="--bin:#ffe099"><span class="icon" aria-hidden="true">▤</span><span lang="en">Paper</span><span>종이</span></button>
+        <button type="button" class="bin" data-bin="plastic" style="--bin:#7cf7d4"><span class="icon" aria-hidden="true">♻</span><span lang="en">Plastic</span><span>플라스틱</span></button>
+        <button type="button" class="bin" data-bin="metal" style="--bin:#a3baff"><span class="icon" aria-hidden="true">▥</span><span lang="en">Metal</span><span>금속 캔</span></button>
+      </div>
+    </div>
+    <p id="gameFeedback" class="notice" aria-live="polite"></p>
+    <button id="gameAction" class="primary" type="button">레벨 1 시작</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+const makeButton = (label) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  return button;
+};
+
+const expressions = [
+  { word: "find out", meaning: "알아내다", example: "We want to find out how much paper our class throws away." },
+  { word: "set up", meaning: "설치하다, 마련하다", example: "Let's set up recycling boxes near the classroom door." },
+  { word: "sort out", meaning: "분류하다 (이 글에서)", example: "We sort out our waste before we put it in the boxes." },
+  { word: "pay attention to", meaning: "~에 주의를 기울이다", example: "Please pay attention to the pictures on each bin." },
+  { word: "come up with", meaning: "(아이디어를) 생각해 내다", example: "Can you come up with a fun way to remind everyone to recycle?" },
+  { word: "carry out", meaning: "(계획 등을) 실행하다", example: "Our team will carry out the recycling plan next month." }
+];
+
+function shuffle(values) {
+  const copy = [...values];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function feedback(id, message, kind = "") {
+  const element = byId(id);
+  element.textContent = message;
+  element.className = `notice ${kind}`;
+}
+
+function celebrate(anchor) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = anchor.getBoundingClientRect();
+  const colors = ["#77f9ce", "#ffe18a", "#a8bbff", "#ffadce"];
+  for (let i = 0; i < 12; i++) {
+    const star = document.createElement("span");
+    const angle = (i / 12) * Math.PI * 2;
+    star.className = "sparkle";
+    star.textContent = i % 2 ? "✦" : "●";
+    star.setAttribute("aria-hidden", "true");
+    star.style.setProperty("--x", `${box.left + box.width / 2}px`);
+    star.style.setProperty("--y", `${box.top + box.height / 2}px`);
+    star.style.setProperty("--dx", `${Math.cos(angle) * (33 + i * 3)}px`);
+    star.style.setProperty("--dy", `${Math.sin(angle) * (33 + i * 3)}px`);
+    star.style.setProperty("--color", colors[i % colors.length]);
+    document.body.append(star);
+    star.addEventListener("animationend", () => star.remove(), { once: true });
+    setTimeout(() => star.remove(), 750);
+  }
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+    if (page !== "game" && gameRunning) stopForExit();
+    ["cards", "blanks", "spelling", "game"].forEach(id => {
+      byId(id).hidden = id !== page;
+    });
+    document.querySelectorAll("nav [data-page]").forEach(tab => {
+      if (tab.dataset.page === page) tab.setAttribute("aria-current", "step");
+      else tab.removeAttribute("aria-current");
+    });
+    byId(page).querySelector("h2").focus();
+  });
+});
+
+// Original melody synthesized in the browser.
+let audioContext;
+let musicBus;
+let musicTimer = null;
+let noteIndex = 0;
+const melody = [72, 76, 79, 76, 74, 77, 81, 77, 76, 79, 84, 79, 74, 79, 77, 74];
+const bass = [48, 53, 52, 55];
+
+function playNote(midi, start, duration, volume, type) {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  envelope.gain.setValueAtTime(.001, start);
+  envelope.gain.linearRampToValueAtTime(volume, start + .022);
+  envelope.gain.exponentialRampToValueAtTime(.001, start + duration);
+  oscillator.connect(envelope).connect(musicBus);
+  oscillator.start(start);
+  oscillator.stop(start + duration);
+}
+
+function musicTick() {
+  if (audioContext.state !== "running") return;
+  const start = audioContext.currentTime + .025;
+  playNote(melody[noteIndex], start, .20, .065, "triangle");
+  if (noteIndex % 4 === 0) {
+    playNote(bass[noteIndex / 4], start, .40, .045, "sine");
+  }
+  noteIndex = (noteIndex + 1) % melody.length;
+}
+
+byId("music").addEventListener("click", async () => {
+  const button = byId("music");
+  if (musicTimer !== null) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+    musicBus.gain.value = 0;
+    button.setAttribute("aria-pressed", "false");
+    button.textContent = "♫ BGM 켜기";
+    return;
+  }
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) {
+    button.textContent = "이 브라우저는 BGM을 지원하지 않아요";
+    button.disabled = true;
+    return;
+  }
+  button.disabled = true;
+  try {
+    if (!audioContext) {
+      audioContext = new AudioEngine();
+      musicBus = audioContext.createGain();
+      musicBus.connect(audioContext.destination);
+    }
+    await audioContext.resume();
+    musicBus.gain.value = .65;
+    musicTick();
+    musicTimer = setInterval(musicTick, 235);
+    button.setAttribute("aria-pressed", "true");
+    button.textContent = "♫ BGM 끄기";
+  } catch {
+    button.textContent = "♫ BGM 다시 켜기";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Flash cards
+let cardIndex = 0;
+let cardOpen = false;
+
+function drawCard() {
+  const entry = expressions[cardIndex];
+  byId("cardCount").textContent = `카드 ${cardIndex + 1} / ${expressions.length}`;
+  byId("cardWord").textContent = entry.word;
+  byId("cardMeaning").textContent = entry.meaning;
+  byId("cardExample").textContent = entry.example;
+  byId("cardMeaning").hidden = !cardOpen;
+  byId("cardExample").hidden = !cardOpen;
+  byId("cardCue").textContent = cardOpen ? "눌러서 뜻 닫기" : "눌러서 뜻 보기";
+  byId("card").setAttribute("aria-expanded", String(cardOpen));
+  byId("cardPrev").disabled = cardIndex === 0;
+  byId("cardNext").disabled = cardIndex === expressions.length - 1;
+}
+
+byId("card").addEventListener("click", () => { cardOpen = !cardOpen; drawCard(); });
+byId("cardPrev").addEventListener("click", () => {
+  cardIndex--;
+  cardOpen = false;
+  drawCard();
+  if (byId("cardPrev").disabled) byId("card").focus();
+});
+byId("cardNext").addEventListener("click", () => {
+  cardIndex++;
+  cardOpen = false;
+  drawCard();
+  if (byId("cardNext").disabled) byId("card").focus();
+});
+
+// Multiple-choice blanks
+const questions = [
+  ["The students wanted to _____ how much waste their school produced each day.", 0, 3, 4],
+  ["They decided to _____ two recycling boxes in the hallway.", 1, 0, 2],
+  ["Please _____ the waste by putting paper in one box and plastic in another.", 2, 4, 5],
+  ["Before using a bin, _____ the words and pictures on its sign.", 3, 1, 5],
+  ["We need a new idea. Can you _____ a fun points game?", 4, 3, 2],
+  ["The plan is ready. Our team will _____ the plan for a month.", 5, 0, 3]
+];
+let quizIndex = 0;
+let firstTry = true;
+let firstTryCorrect = 0;
+
+function renderQuiz() {
+  const [sentence, correct, ...distractors] = questions[quizIndex];
+  byId("quizCount").textContent = `문제 ${quizIndex + 1} / ${questions.length}`;
+  byId("quizPrompt").textContent = sentence;
+  const choices = byId("choices");
+  choices.replaceChildren();
+  firstTry = true;
+  byId("quizNext").disabled = true;
+  byId("quizNext").hidden = false;
+  byId("quizReset").hidden = true;
+  byId("toSpelling").hidden = true;
+  byId("quizNext").textContent = quizIndex === questions.length - 1 ? "결과 보기" : "다음 문제 →";
+  feedback("quizFeedback", "");
+  shuffle([correct, ...distractors]).forEach(index => {
+    const button = makeButton(expressions[index].word);
+    button.lang = "en";
+    button.addEventListener("click", () => {
+      if (index !== correct) {
+        firstTry = false;
+        feedback("quizFeedback", "문장 앞뒤의 단서를 보고 다른 표현을 골라 보세요.", "try");
+        return;
+      }
+      if (firstTry) firstTryCorrect++;
+      celebrate(button);
+      feedback("quizFeedback", `정답! ${expressions[correct].word} = ${expressions[correct].meaning}`, "good");
+      choices.querySelectorAll("button").forEach(option => { option.disabled = true; });
+      byId("quizNext").disabled = false;
+      byId("quizNext").focus();
+    });
+    choices.append(button);
+  });
+}
+
+byId("quizNext").addEventListener("click", () => {
+  if (quizIndex + 1 < questions.length) {
+    quizIndex++;
+    renderQuiz();
+  } else {
+    byId("quizCount").textContent = `${questions.length}문제 완료`;
+    byId("quizPrompt").textContent = `첫 시도에 ${firstTryCorrect} / ${questions.length}문제를 맞혔어요.`;
+    byId("choices").replaceChildren();
+    byId("quizNext").hidden = true;
+    byId("quizReset").hidden = false;
+    byId("toSpelling").hidden = false;
+    feedback("quizFeedback", "");
+  }
+  byId("quizPrompt").focus();
+});
+
+byId("quizReset").addEventListener("click", () => {
+  quizIndex = 0;
+  firstTryCorrect = 0;
+  renderQuiz();
+  byId("quizPrompt").focus();
+});
+
+// Two three-sentence passages, with one expression per sentence.
+const spellSets = [
+  {
+    parts: [
+      "Mina's class wanted to ", " how much paper they threw away each week. They decided to ",
+      " two boxes next to the door. Then they asked everyone to ", " the waste by putting paper and plastic in different boxes."
+    ],
+    targets: [0, 1, 2]
+  },
+  {
+    parts: [
+      "During the first week, some students did not ", " the signs on the recycling boxes. The class had to ",
+      " a better way to help everyone remember the rules. They chose a points game and decided to ",
+      " the plan for a month."
+    ],
+    targets: [3, 4, 5]
+  }
+];
+let spellIndex = 0;
+
+function renderSpelling() {
+  const set = spellSets[spellIndex];
+  byId("spellCount").textContent = `지문 ${spellIndex + 1} / ${spellSets.length}`;
+  const passage = byId("spellPassage");
+  const fields = byId("spellFields");
+  passage.replaceChildren();
+  fields.replaceChildren();
+  set.parts.forEach((part, index) => {
+    passage.append(document.createTextNode(part));
+    if (index === set.targets.length) return;
+    const blank = document.createElement("strong");
+    blank.textContent = `(${index + 1}) _____`;
+    passage.append(blank);
+  });
+  set.targets.forEach((target, index) => {
+    const label = document.createElement("label");
+    const caption = document.createElement("span");
+    caption.textContent = `(${index + 1}) ${expressions[target].meaning}`;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.lang = "en";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.addEventListener("input", () => {
+      input.classList.remove("invalid", "valid");
+      input.removeAttribute("aria-invalid");
+    });
+    label.append(caption, input);
+    fields.append(label);
+  });
+  byId("spellNext").hidden = true;
+  byId("toGame").hidden = true;
+  byId("spellHint").disabled = false;
+  byId("spellForm").querySelector("[type=submit]").disabled = false;
+  feedback("spellFeedback", "");
+}
+
+byId("spellForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const inputs = [...byId("spellFields").querySelectorAll("input")];
+  if (inputs.every(input => input.readOnly)) return;
+  const targets = spellSets[spellIndex].targets;
+  let correct = 0;
+  let firstMiss;
+  inputs.forEach((input, index) => {
+    const response = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+    const matches = response === expressions[targets[index]].word;
+    input.classList.toggle("valid", matches);
+    input.classList.toggle("invalid", !matches);
+    input.setAttribute("aria-invalid", String(!matches));
+    if (matches) correct++;
+    else if (!firstMiss) firstMiss = input;
+  });
+  if (firstMiss) {
+    feedback("spellFeedback", `${correct} / ${inputs.length}개 정답. 표시된 칸의 철자와 빠진 단어를 확인하세요.`, "try");
+    firstMiss.focus();
+    return;
+  }
+  const submit = byId("spellForm").querySelector("[type=submit]");
+  celebrate(submit);
+  submit.disabled = true;
+  inputs.forEach(input => { input.readOnly = true; });
+  byId("spellHint").disabled = true;
+  const lastPassage = spellIndex === spellSets.length - 1;
+  const next = byId(lastPassage ? "toGame" : "spellNext");
+  next.hidden = false;
+  feedback("spellFeedback", lastPassage ? "표현 6개를 모두 완성했어요!" : "세 표현 모두 정답이에요!", "good");
+  next.focus();
+});
+
+byId("spellHint").addEventListener("click", () => {
+  const hints = spellSets[spellIndex].targets.map((index, position) => {
+    const initials = expressions[index].word.split(" ").map(word => `${word[0]}…`).join(" ");
+    return `(${position + 1}) ${initials}`;
+  });
+  feedback("spellFeedback", hints.join("  ·  "));
+});
+
+byId("spellNext").addEventListener("click", () => {
+  spellIndex++;
+  renderSpelling();
+  byId("spellFields").querySelector("input").focus();
+});
+
+// Recycling game
+const gameItems = {
+  paper: [
+    ["📰", "Newspaper", "신문지"], ["📄", "Printout", "인쇄용 종이"], ["✉️", "Paper envelope", "종이 봉투"],
+    ["📦", "Cardboard box", "골판지 상자"], ["📄", "Paper flyer", "종이 전단지"], ["📜", "Paper poster", "종이 포스터"],
+    ["📄", "Notebook page", "공책 낱장"]
+  ],
+  plastic: [
+    ["🧴", "Water bottle", "플라스틱 생수병"], ["🧴", "Shampoo bottle", "플라스틱 샴푸통"],
+    ["🥤", "Plastic drink bottle", "플라스틱 음료병"], ["🫙", "Plastic jar", "플라스틱 용기"],
+    ["🧴", "Detergent bottle", "플라스틱 세제통"], ["🧴", "Plastic soap bottle", "플라스틱 비누통"],
+    ["🧴", "Plastic juice bottle", "플라스틱 주스병"]
+  ],
+  metal: [
+    ["🥫", "Tuna can", "참치 캔"], ["🥫", "Soup can", "수프 캔"], ["🥫", "Corn can", "옥수수 캔"],
+    ["🥫", "Bean can", "콩 통조림 캔"], ["🥫", "Tomato can", "토마토 캔"],
+    ["🥫", "Peach can", "복숭아 통조림 캔"], ["🥫", "Coffee can", "커피 캔"]
+  ]
+};
+const levels = [
+  {
+    seconds: 45, quantity: 2, offset: 0,
+    commands: ["<b>Find out</b> what each item is made of.", "<b>Sort out</b> the items and put them in the correct bins."]
+  },
+  {
+    seconds: 35, quantity: 2, offset: 2,
+    commands: ["<b>Pay attention to</b> the labels on the bins.", "<b>Carry out</b> the recycling plan by sorting every item."]
+  },
+  {
+    seconds: 25, quantity: 3, offset: 4,
+    commands: ["Use the three bins we <b>set up</b>.", "<b>Come up with</b> a quick sorting strategy. You can group items by material first!"]
+  }
+];
+
+let gameLevel = 0;
+let gameRunning = false;
+let gameComplete = false;
+let gameTimer = null;
+let deadline = 0;
+let sortedCount = 0;
+let selectedId = "";
+let roundItems = [];
+const bins = [...byId("bins").querySelectorAll("[data-bin]")];
+
+function showLevel(reset = false) {
+  const level = levels[gameLevel];
+  byId("levelStatus").textContent = `레벨 ${gameLevel + 1} / ${levels.length}`;
+  if (reset) {
+    byId("timeStatus").textContent = `${level.seconds}초`;
+    byId("itemStatus").textContent = `0 / ${level.quantity * bins.length}개 분류`;
+  }
+  byId("mission").replaceChildren();
+  level.commands.forEach(command => {
+    const line = document.createElement("p");
+    // Commands are fixed lesson content.
+    line.innerHTML = command;
+    byId("mission").append(line);
+  });
+}
+
+function selectItem(id) {
+  selectedId = id;
+  byId("items").querySelectorAll("[data-item]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.item === id));
+  });
+}
+
+function stopClock() {
+  clearInterval(gameTimer);
+  gameTimer = null;
+  gameRunning = false;
+}
+
+function stopForExit() {
+  stopClock();
+  byId("board").hidden = true;
+  byId("gameAction").hidden = false;
+  byId("gameAction").textContent = `레벨 ${gameLevel + 1} 다시 시작`;
+  feedback("gameFeedback", "레벨을 다시 시작할 수 있어요.");
+}
+
+function updateClock() {
+  const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+  byId("timeStatus").textContent = `${remaining}초`;
+  if (remaining) return;
+  stopClock();
+  byId("board").hidden = true;
+  byId("gameAction").hidden = false;
+  byId("gameAction").textContent = `레벨 ${gameLevel + 1} 재도전`;
+  feedback("gameFeedback", "시간이 다 됐어요. 같은 레벨에 다시 도전해 보세요.", "try");
+  byId("gameAction").focus();
+}
+
+function beginLevel() {
+  if (gameComplete) {
+    gameLevel = 0;
+    gameComplete = false;
+  }
+  const level = levels[gameLevel];
+  showLevel(true);
+  roundItems = shuffle(Object.entries(gameItems).flatMap(([category, entries]) =>
+    entries.slice(level.offset, level.offset + level.quantity).map(([icon, name, korean]) =>
+      ({ category, icon, name, korean, sorted: false }))
+  ));
+  sortedCount = 0;
+  selectedId = "";
+  const items = byId("items");
+  items.replaceChildren();
+  roundItems.forEach((item, index) => {
+    const button = makeButton("");
+    const id = String(index);
+    button.className = "item";
+    button.draggable = true;
+    button.dataset.item = id;
+    button.setAttribute("aria-pressed", "false");
+    const icon = document.createElement("span");
+    icon.className = "icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = item.icon;
+    const name = document.createElement("span");
+    name.lang = "en";
+    name.textContent = item.name;
+    const korean = document.createElement("span");
+    korean.textContent = item.korean;
+    button.append(icon, name, korean);
+    button.addEventListener("click", () => {
+      if (!gameRunning || item.sorted) return;
+      selectItem(selectedId === id ? "" : id);
+      feedback("gameFeedback", selectedId ? `${item.korean} 선택. 분리함을 고르세요.` : "물건을 선택하세요.");
+    });
+    button.addEventListener("dragstart", event => {
+      if (!gameRunning || item.sorted || !event.dataTransfer) {
+        event.preventDefault();
+        return;
+      }
+      selectItem(id);
+      event.dataTransfer.setData("text/plain", id);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    button.addEventListener("dragend", () => bins.forEach(bin => bin.classList.remove("over")));
+    items.append(button);
+  });
+  feedback("gameFeedback", `깨끗하고 비어 있는 물건 ${roundItems.length}개를 분류하세요.`);
+  byId("board").hidden = false;
+  byId("gameAction").hidden = true;
+  gameRunning = true;
+  deadline = performance.now() + level.seconds * 1000;
+  gameTimer = setInterval(updateClock, 100);
+  items.querySelector("button").focus();
+}
+
+function sortItem(id, bin) {
+  if (!gameRunning) return;
+  updateClock();
+  if (!gameRunning) return;
+  const item = id === "" ? undefined : roundItems[Number(id)];
+  if (!item || item.sorted) {
+    feedback("gameFeedback", "먼저 분류할 물건을 선택하세요.", "try");
+    return;
+  }
+  if (item.category !== bin.dataset.bin) {
+    feedback("gameFeedback", `${item.korean}의 재질을 확인하고 다른 분리함을 골라 보세요.`, "try");
+    return;
+  }
+  item.sorted = true;
+  sortedCount++;
+  celebrate(bin);
+  const buttons = [...byId("items").querySelectorAll("[data-item]")];
+  const sortedButton = buttons[Number(id)];
+  sortedButton.disabled = true;
+  sortedButton.draggable = false;
+  sortedButton.classList.add("sorted");
+  selectItem("");
+  byId("itemStatus").textContent = `${sortedCount} / ${roundItems.length}개 분류`;
+  if (sortedCount < roundItems.length) {
+    feedback("gameFeedback", `정답! ${item.korean} 분류 완료.`, "good");
+    buttons.find(button => !button.disabled).focus();
+    return;
+  }
+  stopClock();
+  byId("gameAction").hidden = false;
+  if (gameLevel === levels.length - 1) {
+    gameComplete = true;
+    byId("gameAction").textContent = "처음부터 다시 플레이";
+    feedback("gameFeedback", "미션 완료! 세 레벨의 재활용품을 모두 분류했어요.", "good");
+  } else {
+    const completedLevel = ++gameLevel;
+    byId("gameAction").textContent = `레벨 ${gameLevel + 1} 시작 · ${levels[gameLevel].seconds}초`;
+    feedback("gameFeedback", `레벨 ${completedLevel} 완료! 다음 레벨에서는 시간이 더 짧아져요.`, "good");
+  }
+  byId("gameAction").focus();
+}
+
+bins.forEach(bin => {
+  bin.addEventListener("click", () => sortItem(selectedId, bin));
+  bin.addEventListener("dragover", event => {
+    if (!gameRunning || selectedId === "") return;
+    event.preventDefault();
+    bin.classList.add("over");
+  });
+  bin.addEventListener("dragleave", () => bin.classList.remove("over"));
+  bin.addEventListener("drop", event => {
+    event.preventDefault();
+    bin.classList.remove("over");
+    const id = event.dataTransfer?.getData("text/plain");
+    if (id && id === selectedId) sortItem(id, bin);
+  });
+});
+byId("gameAction").addEventListener("click", beginLevel);
+
+drawCard();
+renderQuiz();
+renderSpelling();
+showLevel(true);
+</script>
+</body>
+</html>
